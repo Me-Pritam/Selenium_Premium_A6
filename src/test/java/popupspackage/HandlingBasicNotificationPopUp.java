@@ -12,7 +12,7 @@ public class HandlingBasicNotificationPopUp
        {
            ChromeOptions options = new ChromeOptions();
 
-           options.addArguments("--disable-notifications","--headless");
+           options.addArguments("--disable-notifications","--headlessV");
 
            WebDriver driver = new ChromeDriver(options);
 
