@@ -27,7 +27,7 @@ public class RegisterUsingConfigFile
       try
       {
 
-          FileInputStream fis = new FileInputStream("./src/test/resources/Config.properties");
+          FileInputStream fis = new FileInputStream("./src/test/resources/CommonDataFolder/Config.properties");
 
           Properties property = new Properties();
 
