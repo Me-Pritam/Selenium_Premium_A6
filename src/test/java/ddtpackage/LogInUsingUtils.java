@@ -3,9 +3,11 @@ package ddtpackage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import utilspackage.ActionsUtil;
-import utilspackage.BrowserUtils;
-import utilspackage.PropertyFileUtils;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utilspackage.*;
+
+import java.time.Duration;
 
 public class LogInUsingUtils
 {
@@ -17,6 +19,9 @@ public class LogInUsingUtils
     public static PropertyFileUtils property;
     public static BrowserUtils browserUtils;
     public static ActionsUtil actions;
+    public static JavaScriptUtils jsUtils;
+
+    public static ExcelUtils excelUtils;
 
     public static WebDriver driver;
 
@@ -25,6 +30,7 @@ public class LogInUsingUtils
     {
         try
         {
+
           property = new PropertyFileUtils();
 
           browser = property.getPropertyData("browser");
@@ -42,15 +48,21 @@ public class LogInUsingUtils
 
           browserUtils.openUrl(url);
 
-          browserUtils.waitForElementsLoad(10);
+          browserUtils.waitForElementsLoad(20);
 
           driver = browserUtils.getDriver();
 
           actions = new ActionsUtil(driver);
 
-          actions.clickOnElement(driver.findElement(By.xpath("//button[@id='restockNoticeThanksBtn']")));
+          jsUtils = new JavaScriptUtils(driver);
 
-          WebElement logInButton = driver.findElement(By.xpath("//a[@id='navLogin']"));
+          excelUtils = new ExcelUtils();
+
+         jsUtils.clickOnElementUsingJS(driver.findElement(By.xpath("//button[@id='restockNoticeThanksBtn']")));
+
+          WebElement logInButton = driver.findElement(By.xpath("//a[@href='login']"));
+
+          jsUtils.clickOnElementUsingJS(logInButton);
 
           WebElement usernameField = driver.findElement(By.xpath("//input[@id='emailInput']"));
 
@@ -59,13 +71,48 @@ public class LogInUsingUtils
           WebElement signButton = driver.findElement(By.xpath("//button[@id='loginButton']"));
 
 
-          actions.clickOnElement(logInButton);
-
           actions.writeInInputField(usernameField,email);
 
           actions.writeInInputField(passwordField,password);
 
           actions.clickOnElement(signButton);
+
+          WebElement pharmacyLink = driver.findElement(By.xpath("//a[@id='navPharmacy']"));
+
+          actions.clickOnElement(pharmacyLink);
+
+
+          int firstMedicineCount = excelUtils.getFirstRowCount("MedicineNames");
+          int lastMedicineCount = excelUtils.getLastRowCount("MedicineNames");
+
+          for(int r=firstMedicineCount+1;r<=lastMedicineCount;r++)
+          {
+              WebElement searchBar = driver.findElement(By.xpath("//input[@name='search']"));
+
+              WebElement searchButton = driver.findElement(By.xpath("//button[@id='medSearchSubmit']"));
+
+              jsUtils.writOnElementUsingJS(searchBar,excelUtils.getCellData("MedicineNames",r,0));
+
+              jsUtils.clickOnElementUsingJS(searchButton);
+
+              String data = driver.findElement(By.xpath("//div[@data-testid='medicine-card']/descendant::span[@data-testid='med-price']")).getText();
+
+              excelUtils.writeDataInExistingCell("MedicineNames",r,1,data);
+
+              searchBar = driver.findElement(By.xpath("//input[@name='search']"));
+
+              Thread.sleep(2000);
+
+              WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+
+              wait.until(ExpectedConditions.refreshed(ExpectedConditions.elementToBeClickable(searchBar)));
+
+              jsUtils.clickOnElementUsingJS(searchBar);
+
+              jsUtils.writOnElementUsingJS(searchBar,"");
+          }
+
+
 
         }
         catch (Exception e)
