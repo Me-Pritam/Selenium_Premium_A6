@@ -94,6 +94,10 @@ public class NavBarPOM
     {
         getRegisterButton().click();
     }
+    public void clickOnPharmacyLink()
+    {
+        getPharmacyLink().click();
+    }
 
     public void writeInSearchInputField(String data)
     {
