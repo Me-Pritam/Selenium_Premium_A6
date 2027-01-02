@@ -2,10 +2,7 @@ package testpackage;
 
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.Test;
-import pompackage.LogInPagePOM;
-import pompackage.NavBarPOM;
-import pompackage.OverLayPOM;
-import pompackage.PharmacyPagePOM;
+import pompackage.*;
 import utilspackage.BrowserUtils;
 import utilspackage.JavaScriptUtils;
 import utilspackage.PropertyFileUtils;
@@ -24,10 +21,7 @@ public class PurchasingItemUsingDependsOnMethods
 
     public static WebDriver driver;
 
-    public static OverLayPOM overLay;
-    public static NavBarPOM navBar;
-    public static LogInPagePOM logIn;
-    public static PharmacyPagePOM pharmacy;
+    public static POMFactory pomFactory;
 
     @Test
     public void readConfigData()
@@ -64,35 +58,41 @@ public class PurchasingItemUsingDependsOnMethods
     @Test(dependsOnMethods = "startBrowser")
     public void loadAllPages()
     {
-        navBar = new NavBarPOM(driver);
-        logIn = new LogInPagePOM(driver);
-        overLay = new OverLayPOM(driver);
-        pharmacy = new PharmacyPagePOM(driver);
-
+        pomFactory = new POMFactory(driver);
         jsUtils = new JavaScriptUtils(driver);
     }
 
     @Test(dependsOnMethods = "loadAllPages")
     public void doLogIn()
     {
-        overLay.clickOnThanksButton();
+        pomFactory.overLay.clickOnThanksButton();
 
-        jsUtils.clickOnElementUsingJS(navBar.getLogInButton());
+        jsUtils.clickOnElementUsingJS(pomFactory.navBar.getLogInButton());
 
-        logIn.performLogIn(email,password);
+        pomFactory.logInPage.performLogIn(email,password);
     }
 
     @Test(dependsOnMethods = "doLogIn")
-    public void searchForDesiredProduct()
+    public void goToPharmacy()
     {
-        navBar.clickOnPharmacyLink();
+        pomFactory.navBar.clickOnPharmacyLink();
     }
 
-    @Test(dependsOnMethods = "searchForDesiredProduct")
-    public void goForDesiredProductPage()
+    @Test(dependsOnMethods = "goToPharmacy")
+    public void addDesiredProductInCart()
     {
-        pharmacy.goToDesiredProductPage(desiredProduct);
+        pomFactory.pharmacyPage.addDesiredProductToCart(desiredProduct);
     }
+
+//    @Test(dependsOnMethods = "goForDesiredProductPage",enabled = false)
+//    public void addDesiredProductToCart()
+//    {
+//        pomFactory.productPage.addProductToCart();
+//    }
+
+
+
+
 
 
 }
